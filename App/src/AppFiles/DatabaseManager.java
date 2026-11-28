@@ -2,6 +2,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
+import org.sqlite.SQLiteConfig;
 
 public class DatabaseManager {
     // Database string
@@ -10,17 +11,20 @@ public class DatabaseManager {
     // Method to Initilize entire database/creaates tables if they do not already exist
     public void initializeDatabase() {
 
+        SQLiteConfig config = new SQLiteConfig();
+        config.enforceForeignKeys(true);
+
         //Below statement deletes table if it exists/if the initial values are not correct
         //String dropTable = "DROP TABLE IF EXISTS [table name]];";
 
         //Creates table for storing user information, includes unique id, username, and password values. Can be adjusted to include email if needed
         String createUserTable = """
             CREATE TABLE IF NOT EXISTS users (
-                id INTEGER PRIMARY KEY,
-                userN TEXT NOT NULL,
+                Id INTEGER PRIMARY KEY,
+                userN TEXT NOT NULL UNIQUE,
                 passW TEXT NOT NULL UNIQUE
             );
-            """;
+            """; 
 
         //Creates table for storing task information, already designed to be user specific. Can be adjusted to include more or different information if needed.
         String createTasksTable = """
@@ -31,6 +35,10 @@ public class DatabaseManager {
                 taskDueDate TEXT NOT NULL,
                 taskStatus TEXT NOT NULL,
                 userId INTEGER NOT NULL,
+                categoryId INTEGER NOT NULL,
+                reminderId INTEGER NOT NULL,
+                FOREIGN KEY (reminderId) REFERENCES reminders(id)
+                FOREIGN KEY (categoryId) REFERENCES categories(id),
                 FOREIGN KEY (userId) REFERENCES users(id)
             );
             """;
@@ -43,6 +51,10 @@ public class DatabaseManager {
                 eventDesc TEXT NOT NULL,
                 eventDate TEXT NOT NULL,
                 userId INTEGER NOT NULL,
+                categoryId INTEGER NOT NULL,
+                reminderId INTEGER NOT NULL,
+                FOREIGN KEY (reminderId) REFERENCES reminders(id)
+                FOREIGN KEY (categoryId) REFERENCES categories(id),
                 FOREIGN KEY (userId) REFERENCES users(id)
             );
             """;
@@ -54,6 +66,10 @@ public class DatabaseManager {
                 noteName TEXT NOT NULL,
                 noteContent TEXT NOT NULL,
                 userId INTEGER NOT NULL,
+                categoryId INTEGER NOT NULL,
+                reminderId INTEGER NOT NULL,
+                FOREIGN KEY (reminderId) REFERENCES reminders(id)
+                FOREIGN KEY (categoryId) REFERENCES categories(id),
                 FOREIGN KEY (userId) REFERENCES users(id)
             );
             """;
@@ -67,6 +83,10 @@ public class DatabaseManager {
                 goalDueDate TEXT NOT NULL,
                 goalStatus TEXT NOT NULL,
                 userId INTEGER NOT NULL,
+                categoryId INTEGER NOT NULL,
+                reminderId INTEGER NOT NULL,
+                FOREIGN KEY (reminderId) REFERENCES reminders(id)
+                FOREIGN KEY (categoryId) REFERENCES categories(id),
                 FOREIGN KEY (userId) REFERENCES users(id)
             );
             """;
@@ -75,9 +95,9 @@ public class DatabaseManager {
         String createRemindersTable = """
             CREATE TABLE IF NOT EXISTS reminders (
                 id INTEGER PRIMARY KEY,
-                reminderName TEXT NOT NULL,
                 reminderDesc TEXT NOT NULL,
                 reminderDate TEXT NOT NULL,
+                reminderStatus TEXT NOT NULL,
                 userId INTEGER NOT NULL,
                 FOREIGN KEY (userId) REFERENCES users(id)
             );
@@ -90,9 +110,6 @@ public class DatabaseManager {
                 categoryName TEXT NOT NULL,
                 categoryDesc TEXT NOT NULL,
                 userId INTEGER NOT NULL,
-                taskId INTEGER NOT NULL,
-                categoryId INTEGER NOT NULL,
-                FOREIGN KEY (taskId) REFERENCES tasks(id),
                 FOREIGN KEY (userId) REFERENCES users(id)
             );
             """;
@@ -107,6 +124,7 @@ public class DatabaseManager {
                 FOREIGN KEY (userId) REFERENCES users(id)
             );
             """;
+
 
         //Executes the above statements to create tables if they do not already exist
         try (Connection conn = DriverManager.getConnection(url);

@@ -65,21 +65,4 @@ public class CategoryCRUD {
         }
     }
 
-    // Adds a task to a category in the database using their unique ids
-    public void addTaskToCategory(int taskId, int categoryId) {
-        String url = "jdbc:sqlite:Verity.db";
-        String insertTaskCategory = "INSERT INTO taskCategories (taskId, categoryId) VALUES (?, ?);";
-
-        try (Connection conn = DriverManager.getConnection(url);
-             PreparedStatement pstmt = conn.prepareStatement(insertTaskCategory)) {
-
-            pstmt.setInt(1, taskId);
-            pstmt.setInt(2, categoryId);
-            pstmt.executeUpdate();
-
-        //Catches any error that might be caused from the above statements
-        } catch (SQLException e) {
-            System.out.println("Database Error:" + e.getMessage());
-        }
-    }
 }
