@@ -7,9 +7,11 @@ public class FileCRUD {
     public FileCRUD() {
     }
 
+    // UI fix: verity.db -> Verity.db so it's the same file everyone else uses (matters on mac/linux)
+
     // Insert a new file record into the database
-    public void insertFile(int userId, String fileName, String filePath) {  
-        String url = "jdbc:sqlite:verity.db";
+    public void insertFile(int userId, String fileName, String filePath) {
+        String url = "jdbc:sqlite:Verity.db";
         String sql = "INSERT INTO files(userId, fileName, filePath) VALUES(?, ?, ?)";
 
         try (Connection conn = DriverManager.getConnection(url);
@@ -27,7 +29,7 @@ public class FileCRUD {
 
     // Update an existing file in the database
     public void updateFile(int fileId, String newFileName, String newFilePath) {
-        String url = "jdbc:sqlite:verity.db";
+        String url = "jdbc:sqlite:Verity.db";
         String sql = "UPDATE files SET fileName = ?, filePath = ? WHERE id = ?";
 
         try (Connection conn = DriverManager.getConnection(url);
@@ -45,7 +47,7 @@ public class FileCRUD {
 
     // Delete a file from the database
     public void deleteFile(int fileId) {
-        String url = "jdbc:sqlite:verity.db";
+        String url = "jdbc:sqlite:Verity.db";
         String sql = "DELETE FROM files WHERE id = ?";
 
         try (Connection conn = DriverManager.getConnection(url);

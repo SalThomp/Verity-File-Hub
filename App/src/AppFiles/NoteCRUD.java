@@ -8,10 +8,12 @@ public class NoteCRUD {
 
     }
 
+    // UI fix: the column is actually called noteName, not noteTitle, so create/update were just failing. fixed it in the SQL
+
     // Creates new note in database with chosen title and content, and places it under specific user id
     public void createNote(String noteTitle, String noteContent, int userId) {
         String url = "jdbc:sqlite:Verity.db";
-        String insertNote = "INSERT INTO notes (noteTitle, noteContent, userId) VALUES (?, ?, ?);";
+        String insertNote = "INSERT INTO notes (noteName, noteContent, userId) VALUES (?, ?, ?);";
 
         try (Connection conn = DriverManager.getConnection(url);
              PreparedStatement pstmt = conn.prepareStatement(insertNote)) {
@@ -30,7 +32,7 @@ public class NoteCRUD {
     //Updates note info in database using unique id, might need to be adjusted to allow changes to individual fields at user discretion
     public void updateNote(int noteId, String newNoteTitle, String newNoteContent) {
         String url = "jdbc:sqlite:Verity.db";
-        String updateNote = "UPDATE notes SET noteTitle = ?, noteContent = ? WHERE id = ?;";
+        String updateNote = "UPDATE notes SET noteName = ?, noteContent = ? WHERE id = ?;";
 
         try (Connection conn = DriverManager.getConnection(url);
              PreparedStatement pstmt = conn.prepareStatement(updateNote)) {

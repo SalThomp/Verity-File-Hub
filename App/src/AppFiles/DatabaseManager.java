@@ -7,7 +7,7 @@ import org.sqlite.SQLiteConfig;
 public class DatabaseManager {
     // Database string
     String url = "jdbc:sqlite:Verity.db";
-    
+
     // Method to Initilize entire database/creaates tables if they do not already exist
     public void initializeDatabase() {
 
@@ -17,14 +17,19 @@ public class DatabaseManager {
         //Below statement deletes table if it exists/if the initial values are not correct
         //String dropTable = "DROP TABLE IF EXISTS [table name]];";
 
+        // UI fix: took UNIQUE off passW. otherwise two people literally couldn't have the same password lol
         //Creates table for storing user information, includes unique id, username, and password values. Can be adjusted to include email if needed
         String createUserTable = """
             CREATE TABLE IF NOT EXISTS users (
                 Id INTEGER PRIMARY KEY,
                 userN TEXT NOT NULL UNIQUE,
-                passW TEXT NOT NULL UNIQUE
+                passW TEXT NOT NULL
             );
-            """; 
+            """;
+
+        // UI fix (tasks, events, notes, goals): categoryId + reminderId don't have NOT NULL anymore.
+        // the create methods never fill them in, so every insert was getting rejected.
+        // also added the missing comma after the first FOREIGN KEY line
 
         //Creates table for storing task information, already designed to be user specific. Can be adjusted to include more or different information if needed.
         String createTasksTable = """
@@ -35,9 +40,9 @@ public class DatabaseManager {
                 taskDueDate TEXT NOT NULL,
                 taskStatus TEXT NOT NULL,
                 userId INTEGER NOT NULL,
-                categoryId INTEGER NOT NULL,
-                reminderId INTEGER NOT NULL,
-                FOREIGN KEY (reminderId) REFERENCES reminders(id)
+                categoryId INTEGER,
+                reminderId INTEGER,
+                FOREIGN KEY (reminderId) REFERENCES reminders(id),
                 FOREIGN KEY (categoryId) REFERENCES categories(id),
                 FOREIGN KEY (userId) REFERENCES users(id)
             );
@@ -51,9 +56,9 @@ public class DatabaseManager {
                 eventDesc TEXT NOT NULL,
                 eventDate TEXT NOT NULL,
                 userId INTEGER NOT NULL,
-                categoryId INTEGER NOT NULL,
-                reminderId INTEGER NOT NULL,
-                FOREIGN KEY (reminderId) REFERENCES reminders(id)
+                categoryId INTEGER,
+                reminderId INTEGER,
+                FOREIGN KEY (reminderId) REFERENCES reminders(id),
                 FOREIGN KEY (categoryId) REFERENCES categories(id),
                 FOREIGN KEY (userId) REFERENCES users(id)
             );
@@ -66,9 +71,9 @@ public class DatabaseManager {
                 noteName TEXT NOT NULL,
                 noteContent TEXT NOT NULL,
                 userId INTEGER NOT NULL,
-                categoryId INTEGER NOT NULL,
-                reminderId INTEGER NOT NULL,
-                FOREIGN KEY (reminderId) REFERENCES reminders(id)
+                categoryId INTEGER,
+                reminderId INTEGER,
+                FOREIGN KEY (reminderId) REFERENCES reminders(id),
                 FOREIGN KEY (categoryId) REFERENCES categories(id),
                 FOREIGN KEY (userId) REFERENCES users(id)
             );
@@ -83,14 +88,14 @@ public class DatabaseManager {
                 goalDueDate TEXT NOT NULL,
                 goalStatus TEXT NOT NULL,
                 userId INTEGER NOT NULL,
-                categoryId INTEGER NOT NULL,
-                reminderId INTEGER NOT NULL,
-                FOREIGN KEY (reminderId) REFERENCES reminders(id)
+                categoryId INTEGER,
+                reminderId INTEGER,
+                FOREIGN KEY (reminderId) REFERENCES reminders(id),
                 FOREIGN KEY (categoryId) REFERENCES categories(id),
                 FOREIGN KEY (userId) REFERENCES users(id)
             );
             """;
-        
+
         //Creates table for storing reminder information, already designed to be user specific. Can be adjusted to include more or different information if needed.
         String createRemindersTable = """
             CREATE TABLE IF NOT EXISTS reminders (
@@ -145,7 +150,7 @@ public class DatabaseManager {
         } catch (SQLException e) {
             System.out.println("Database Error:" + e.getMessage());
         }
-        
+
     }
 
 }
